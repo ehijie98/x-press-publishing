@@ -10,10 +10,10 @@ const app = express();
 
 app.use(bodyParser.json());
 app.use(cors());
+app.use(morgan('dev'));
 
 app.use('/api', apiRouter);
 
-app.use(morgan('dev'));
 app.use(errorHandler());
 
 module.exports = app; 
