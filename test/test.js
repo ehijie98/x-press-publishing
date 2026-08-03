@@ -5,7 +5,7 @@ const expect = require('chai').expect;
 const request = require('supertest');
 const sqlite3 = require('sqlite3');
 
-const app = require('../server.js');
+const app = require('../app.js');
 const seed = require('./seed.js');
 
 const prodDb = new sqlite3.Database('./database.sqlite');
