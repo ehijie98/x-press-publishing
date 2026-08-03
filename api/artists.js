@@ -4,6 +4,8 @@ const artistRouter = express.Router();
 const sqlite3 = require('sqlite3');
 const db = new sqlite3.Database(process.env.TEST_DATABASE || '../database.sqlite');
 
-module.exports = artistRouter;
+artistRouter.get('/', (req, res, next) => {
+})
 
-apiRouter.use('/artists', artistRouter);
+module.exports = artistRouter;
+ 
