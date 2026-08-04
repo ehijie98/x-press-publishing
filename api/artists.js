@@ -36,6 +36,9 @@ artistRouter.get('/:artistId', (req, res, next) => {
 
 artistRouter.post('/', (req, res, next) => {
     const artist = req.body.artist;
+    const name = artist.name;
+    const dateOfBirth = artist.dateOfBirth;
+    const biography = artist.biography;
     const isCurrentlyEmployed = artist.isCurrentlyEmployed === 0 ? 0 : 1;
     if (!artist.name || !artist.dateOfBirth || !artist.biography) {
         return res.sendStatus(400);
@@ -44,9 +47,9 @@ artistRouter.post('/', (req, res, next) => {
     const sql = `INSERT INTO Artist (name, date_of_birth, biography, is_currently_employed) 
     VALUES ($name, $dateOfBirth, $biography, $isCurrentlyEmployed)`;
     const values = {
-        $name: artist.name,
-        $dateOfBirth: artist.dateOfBirth,
-        $biography: artist.biography,
+        $name: name,
+        $dateOfBirth: dateOfBirth,
+        $biography: biography,
         $isCurrentlyEmployed: isCurrentlyEmployed
     };
 
