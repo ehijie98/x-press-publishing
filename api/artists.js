@@ -12,8 +12,8 @@ artistRouter.get('/', (req, res, next) => {
             } else {
                 res.status(200).json({artists: artists});
             }
-});
 })
+});
 
 artistRouter.param('artistId', (req, res, next, artistId) => {
     const sql = (`SELECT * FROM Artist WHERE Artist.id = $artistId`);
@@ -28,11 +28,42 @@ artistRouter.param('artistId', (req, res, next, artistId) => {
             res.sendStatus(404);
         }
     })
-})
+});
 
 artistRouter.get('/:artistId', (req, res, next) => {
     res.status(200).json({artist: req.artist});
 })
+
+artistRouter.post('/', (req, res, next) => {
+    const artist = req.body.artist;
+    const isCurrentlyEmployed = artist.isCurrentlyEmployed === 0 ? 0 : 1;
+    if (!artist.name || !artist.dateOfBirth || !artist.biography) {
+        return res.sendStatus(400);
+    } 
+
+    const sql = `INSERT INTO Artist (name, date_of_birth, biography, is_currently_employed) 
+    VALUES ($name, $dateOfBirth, $biography, $isCurrentlyEmployed)`;
+    const values = {
+        $name: artist.name,
+        $dateOfBirth: artist.dateOfBirth,
+        $biography: artist.biography,
+        $isCurrentlyEmployed: isCurrentlyEmployed
+    };
+
+    db.run(sql, values, function(err) {
+        if (err) {
+            next(err);
+        } else {
+            db.get(`SELECT * FROM Artist WHERE Artist.id = ${this.lastID}`,
+                (err, artist) => {
+                    res.status(201).json({artist: artist})
+                }
+            )
+        }
+    })
+});
+
+
 
 module.exports = artistRouter;
  
