@@ -31,4 +31,7 @@ seriesRouter.param('seriesId', (req, res, next, seriesId) => {
     })
 });
 
+seriesRouter.get('/:seriesId', (req, res, next) => {
+    res.status(200).json({series: req.series});
+})
 module.exports = seriesRouter;
