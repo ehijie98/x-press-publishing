@@ -16,7 +16,7 @@ artistRouter.get('/', (req, res, next) => {
 });
 
 artistRouter.param('artistId', (req, res, next, artistId) => {
-    const sql = (`SELECT * FROM Artist WHERE Artist.id = $artistId`);
+    const sql = `SELECT * FROM Artist WHERE Artist.id = $artistId`;
     const values = {$artistId: artistId};
     db.get(sql, values, (err, artist) => {
         if(err) {
@@ -40,7 +40,7 @@ artistRouter.post('/', (req, res, next) => {
     const dateOfBirth = artist.dateOfBirth;
     const biography = artist.biography;
     const isCurrentlyEmployed = artist.isCurrentlyEmployed === 0 ? 0 : 1;
-    if (!artist.name || !artist.dateOfBirth || !artist.biography) {
+    if (!name || !dateOfBirth || !biography) {
         return res.sendStatus(400);
     } 
 
@@ -66,6 +66,42 @@ artistRouter.post('/', (req, res, next) => {
     })
 });
 
+artistRouter.put('/:artistId', (req, res, next) => {
+    const updatedArtist = req.body.artist;
+    const updatedName = updatedArtist.name;
+    const updatedDateOfBirth = updatedArtist.dateOfBirth;
+    const updatedBiography = updatedArtist.biography;
+    const updatedIsCurrentlyEmployed = updatedArtist.isCurrentlyEmployed === 0 ? 0 : 1;
+    if (!updatedName || !updatedDateOfBirth || !updatedBiography) {
+        return res.sendStatus(400);
+    } 
+    
+    const sql = `UPDATE Artist SET name = $name,
+    date_of_birth = $dateOfBirth, 
+    biography = $biography, 
+    is_currently_employed = $isCurrentlyEmployed 
+    WHERE Artist.id = $artistId`;
+
+    const values = {
+        $name: updatedName,
+        $dateOfBirth: updatedDateOfBirth,
+        $biography: updatedBiography,
+        $isCurrentlyEmployed: updatedIsCurrentlyEmployed,
+        $artistId: req.params.artistId
+    }
+
+    db.run(sql, values, function(err) {
+        if (err) {
+            next(err)
+        } else {
+            db.get(`SELECT * FROM Artist WHERE Artist.id = ${req.params.artistId}`, 
+                (err, artist) => {
+                    res.status(200).json({artist: artist});
+            })
+        }
+    })
+
+})
 
 
 module.exports = artistRouter;
