@@ -61,7 +61,7 @@ artistRouter.post('/', (req, res, next) => {
                 (err, artist) => {
                     res.status(201).json({artist: artist})
                 }
-            )
+            );
         }
     })
 });
