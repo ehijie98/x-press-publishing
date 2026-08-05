@@ -63,4 +63,33 @@ seriesRouter.post('/', (req, res, next) => {
     })
 });
 
+seriesRouter.put('/:seriesId', (req, res, next) => {
+    const updatedSeries = req.body.series;
+    const updatedName = updatedSeries.name;
+    const updatedDescription = updatedSeries.description;
+
+    if (!updatedName || !updatedDescription) {
+        return res.sendStatus(400);
+    }
+
+    const sql = `UPDATE Series SET name = $name, description = $description
+    WHERE Series.id = $seriesId`;
+    const values = {
+        $name: updatedName,
+        $description: updatedDescription,
+        $seriesId: req.params.seriesId
+    };
+
+    db.run(sql, values, (err, series) => {
+        if (err) {
+            next(err);
+        } else {
+            db.get(`SELECT * FROM Series WHERE Series.id = ${req.params.seriesId}`,
+                (err, series) => {
+                    res.status(200).json({series: series});
+                }
+            )
+        }
+    })
+});
 module.exports = seriesRouter;
