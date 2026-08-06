@@ -31,7 +31,7 @@ issuesRouter.post('/',(req, res, next) => {
         } else  {
             if (!name || !issueNumber || !publicationDate || !artist ) {
                 return res.sendStatus(400);
-        } 
+            }    
             const sql = `INSERT INTO Issue (name, issue_number, publication_date, artist_id, series_id) 
             VALUES ($name, $issueNumber, $publicationDate, $artistId, $seriesId)`;
             const values = {
@@ -52,14 +52,65 @@ issuesRouter.post('/',(req, res, next) => {
                         }
                     )
                 }
-            })
+            });
         }
         
-    })
+    });
+});
 
+issuesRouter.param('issueId', (req, res, next, issueId) => {
+    const sql = `SELECT * FROM Issue WHERE Issue.id = $issueId`;
+    const values = {$issueId: issueId};
 
-   
+    db.get(sql, values, (err, issue) => {
+        if (err) {
+            next(err);
+        } else if (issue) {
+            req.issue = issue;
+            next();
+        } else {
+            res.sendStatus(404);
+        }
+    });
+});
 
-})
+issuesRouter.put('/:issueId', (req, res, next) => {
+    const updatedIssue = req.body.issue;
+    const updatedName = updatedIssue.name;
+    const updatedIssueNumber = updatedIssue.issueNumber;
+    const updatedPublicationDate = updatedIssue.publicationDate;
+    const updatedArtistId = updatedIssue.artistId;
+    const artistSql = `SELECT * FROM Artist WHERE Artist.id = $artistId`
+    const artistValues = {$artistId: updatedArtistId};
+
+    db.get(artistSql, artistValues, (err, artist) => {
+        if (err) {
+            next(err);
+        } else {
+            if (!updatedName || !updatedIssueNumber || !updatedPublicationDate || !updatedArtistId) {
+                return res.sendStatus(400);
+            }
+            const sql = `UPDATE Issue SET name = $name, issue_number = $issueNumber, publication_date = $publicationDate, 
+            artist_id = $artistId WHERE Issue.id = $issueId`;
+            const values = {
+                $name: updatedName,
+                $issueNumber: updatedIssueNumber,
+                $publicationDate: updatedPublicationDate,
+                $artistId: updatedArtistId,
+                $issueId: req.params.issueId
+            };
+
+            db.run(sql, values, function(err) {
+                if (err) {
+                    next(err);
+                }
+                db.get(`SELECT * FROM Issue WHERE Issue.id = ${req.params.issueId}`, 
+                (err, issue) => {
+                    res.status(200).json({issue: issue});
+                });
+            });
+        }
+    });
+});
 
 module.exports = issuesRouter;

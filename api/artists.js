@@ -11,7 +11,7 @@ artistRouter.get('/', (req, res, next) => {
             } else {
                 res.status(200).json({artists: artists});
             }
-})
+    });
 });
 
 artistRouter.param('artistId', (req, res, next, artistId) => {
@@ -26,7 +26,7 @@ artistRouter.param('artistId', (req, res, next, artistId) => {
         } else {
             res.sendStatus(404);
         }
-    })
+    });
 });
 
 artistRouter.get('/:artistId', (req, res, next) => {
@@ -41,7 +41,7 @@ artistRouter.post('/', (req, res, next) => {
     const isCurrentlyEmployed = artist.isCurrentlyEmployed === 0 ? 0 : 1;
     if (!name || !dateOfBirth || !biography) {
         return res.sendStatus(400);
-    } 
+    }
 
     const sql = `INSERT INTO Artist (name, date_of_birth, biography, is_currently_employed) 
     VALUES ($name, $dateOfBirth, $biography, $isCurrentlyEmployed)`;
