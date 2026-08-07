@@ -21,7 +21,7 @@ issuesRouter.post('/',(req, res, next) => {
     const name = issue.name;
     const issueNumber = issue.issueNumber;
     const publicationDate = issue.publicationDate;
-    const artistId = issue.artistId
+    const artistId = issue.artistId;
     const artistSql = `SELECT * FROM Artist WHERE Artist.id = $artistId`;
     const artistValues = {$artistId: artistId};
     

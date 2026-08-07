@@ -11,8 +11,7 @@ seriesRouter.get('/', (req, res, next) => {
         } else {
             res.status(200).json({series: series});
         }
-        
-    })
+    });
 });
 
 seriesRouter.param('seriesId', (req, res, next, seriesId) => {
@@ -28,7 +27,7 @@ seriesRouter.param('seriesId', (req, res, next, seriesId) => {
         } else {
             res.sendStatus(404);
         }
-    })
+    });
 });
 
 seriesRouter.use('/:seriesId/issues', issuesRouter);
@@ -43,14 +42,14 @@ seriesRouter.post('/', (req, res, next) => {
     const description = series.description;
 
     if (!name || !description) {
-       return res.sendStatus(400)
+       return res.sendStatus(400);
     } 
 
-    const sql = `INSERT INTO Series (name, description) VALUES ($name, $description)`
+    const sql = `INSERT INTO Series (name, description) VALUES ($name, $description)`;
     const values = {
         $name: name,
         $description: description
-    }
+    };
 
     db.run(sql, values, function(err) {
         if (err) {
@@ -62,7 +61,7 @@ seriesRouter.post('/', (req, res, next) => {
                 }
             )
         }
-    })
+    });
 });
 
 seriesRouter.put('/:seriesId', (req, res, next) => {
@@ -117,10 +116,6 @@ seriesRouter.delete('/:seriesId', (req, res, next) => {
             })
         }
     });
-
-    
-
-
-})
+});
 
 module.exports = seriesRouter;

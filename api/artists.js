@@ -62,7 +62,7 @@ artistRouter.post('/', (req, res, next) => {
                 }
             );
         }
-    })
+    });
 });
 
 artistRouter.put('/:artistId', (req, res, next) => {
@@ -80,46 +80,42 @@ artistRouter.put('/:artistId', (req, res, next) => {
     biography = $biography, 
     is_currently_employed = $isCurrentlyEmployed 
     WHERE Artist.id = $artistId`;
-
     const values = {
         $name: updatedName,
         $dateOfBirth: updatedDateOfBirth,
         $biography: updatedBiography,
         $isCurrentlyEmployed: updatedIsCurrentlyEmployed,
         $artistId: req.params.artistId
-    }
+    };
 
     db.run(sql, values, function(err) {
         if (err) {
-            next(err)
+            next(err);
         } else {
             db.get(`SELECT * FROM Artist WHERE Artist.id = ${req.params.artistId}`, 
                 (err, artist) => {
                     res.status(200).json({artist: artist});
             })
         }
-    })
+    });
 });
 
 artistRouter.delete('/:artistId', (req, res, next) => {
     const sql = `UPDATE Artist SET is_currently_employed = 0 WHERE Artist.id = $artistId`;
-    const values = {
-        $artistId: req.params.artistId
-    }
+    const values = {$artistId: req.params.artistId};
 
     db.run(sql, values, function(err) {
         if (err) {
-            next(err)
+            next(err);
         } else {
             db.get(`SELECT * FROM Artist WHERE Artist.id = ${req.params.artistId}`, 
                 (err, artist) => {
-                    res.status(200).json({artist: artist})
+                    res.status(200).json({artist: artist});
                 }
              )
         }
-    })
-})
-
+    });
+});
 
 
 module.exports = artistRouter;
