@@ -92,6 +92,35 @@ seriesRouter.put('/:seriesId', (req, res, next) => {
                 }
             )
         }
-    })
+    });
 });
+
+seriesRouter.delete('/:seriesId', (req, res, next) => {
+    const issueSql = `SELECT * FROM Issue WHERE Issue.series_id = $seriesId`;
+    const issueValues = {$seriesId: req.params.seriesId};
+
+    db.get(issueSql, issueValues, (err, issue) => {
+        if (err) {
+            next(err);
+        } else if (issue) {
+            return res.sendStatus(400);
+        } else {
+            const sql = `DELETE FROM Series WHERE Series.id = $seriesId`;
+            const values = {$seriesId: req.params.seriesId};
+
+            db.run(sql, values, function(err) {
+                if (err) {
+                    next(err);
+                } else {
+                    res.status(204).send("Series deleted");
+                }
+            })
+        }
+    });
+
+    
+
+
+})
+
 module.exports = seriesRouter;
