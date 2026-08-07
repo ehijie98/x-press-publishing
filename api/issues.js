@@ -80,14 +80,14 @@ issuesRouter.put('/:issueId', (req, res, next) => {
     const updatedIssueNumber = updatedIssue.issueNumber;
     const updatedPublicationDate = updatedIssue.publicationDate;
     const updatedArtistId = updatedIssue.artistId;
-    const artistSql = `SELECT * FROM Artist WHERE Artist.id = $artistId`
+    const artistSql = `SELECT * FROM Artist WHERE Artist.id = $artistId`;
     const artistValues = {$artistId: updatedArtistId};
 
     db.get(artistSql, artistValues, (err, artist) => {
         if (err) {
             next(err);
         } else {
-            if (!updatedName || !updatedIssueNumber || !updatedPublicationDate || !updatedArtistId) {
+            if (!updatedName || !updatedIssueNumber || !updatedPublicationDate || !artist) {
                 return res.sendStatus(400);
             }
             const sql = `UPDATE Issue SET name = $name, issue_number = $issueNumber, publication_date = $publicationDate, 
@@ -106,9 +106,29 @@ issuesRouter.put('/:issueId', (req, res, next) => {
                 }
                 db.get(`SELECT * FROM Issue WHERE Issue.id = ${req.params.issueId}`, 
                 (err, issue) => {
-                    res.status(200).json({issue: issue});
+                    if (err) {
+                        next(err);
+                    } else {
+                        res.status(200).json({issue: issue});
+                    }
+                    
                 });
             });
+        }
+    });
+});
+
+issuesRouter.delete('/:issueId', (req, res, next) => {
+    const sql = `DELETE FROM Issue WHERE Issue.id = $issueId`;
+    const values = {
+        $issueId: req.params.issueId
+    };
+
+    db.run(sql, values, function(err) {
+        if (err) {
+            next(err);
+        } else {
+            res.status(204).send("Issue deleted");
         }
     });
 });
