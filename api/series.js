@@ -1,8 +1,8 @@
 const express = require('express');
 const seriesRouter = express.Router();
+const issuesRouter =  require('./issues');
 
-const sqlite3 = require('sqlite3');
-const db = new sqlite3.Database(process.env.TEST_DATABASE || '../database.sqlite');
+const db = require('./db');
 
 seriesRouter.get('/', (req, res, next) => {
     db.all(`SELECT * FROM Series`, (err, series) => {
@@ -11,8 +11,7 @@ seriesRouter.get('/', (req, res, next) => {
         } else {
             res.status(200).json({series: series});
         }
-        
-    })
+    });
 });
 
 seriesRouter.param('seriesId', (req, res, next, seriesId) => {
@@ -28,8 +27,10 @@ seriesRouter.param('seriesId', (req, res, next, seriesId) => {
         } else {
             res.sendStatus(404);
         }
-    })
+    });
 });
+
+seriesRouter.use('/:seriesId/issues', issuesRouter);
 
 seriesRouter.get('/:seriesId', (req, res, next) => {
     res.status(200).json({series: req.series});
@@ -41,14 +42,14 @@ seriesRouter.post('/', (req, res, next) => {
     const description = series.description;
 
     if (!name || !description) {
-       return res.sendStatus(400)
+       return res.sendStatus(400);
     } 
 
-    const sql = `INSERT INTO Series (name, description) VALUES ($name, $description)`
+    const sql = `INSERT INTO Series (name, description) VALUES ($name, $description)`;
     const values = {
         $name: name,
         $description: description
-    }
+    };
 
     db.run(sql, values, function(err) {
         if (err) {
@@ -60,7 +61,7 @@ seriesRouter.post('/', (req, res, next) => {
                 }
             )
         }
-    })
+    });
 });
 
 seriesRouter.put('/:seriesId', (req, res, next) => {
@@ -90,6 +91,31 @@ seriesRouter.put('/:seriesId', (req, res, next) => {
                 }
             )
         }
-    })
+    });
 });
+
+seriesRouter.delete('/:seriesId', (req, res, next) => {
+    const issueSql = `SELECT * FROM Issue WHERE Issue.series_id = $seriesId`;
+    const issueValues = {$seriesId: req.params.seriesId};
+
+    db.get(issueSql, issueValues, (err, issue) => {
+        if (err) {
+            next(err);
+        } else if (issue) {
+            return res.sendStatus(400);
+        } else {
+            const sql = `DELETE FROM Series WHERE Series.id = $seriesId`;
+            const values = {$seriesId: req.params.seriesId};
+
+            db.run(sql, values, function(err) {
+                if (err) {
+                    next(err);
+                } else {
+                    res.status(204).send("Series deleted");
+                }
+            })
+        }
+    });
+});
+
 module.exports = seriesRouter;
